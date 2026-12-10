@@ -104,8 +104,10 @@ foto zitten inline — dus er is geen webserver of netwerk nodig.
 niet ontstaat. De PDF staat in `public/` en wordt dus niet in git opgenomen: de inhoud
 komt altijd uit `data/authors/me.yaml`.
 
-De printpagina is te bekijken op `/cv/`; op het scherm toont hij een A4-vel, in de browser
-is Ctrl+P dus meteen bruikbaar.
+De printpagina is lokaal te bekijken op `/cv/` (bijvoorbeeld met `hugo server`); op het
+scherm toont hij een A4-vel, in de browser is Ctrl+P dus meteen bruikbaar. Live hoort de
+pagina niet te bestaan: `release.sh` verwijdert `public/cv/` na het printen en nginx geeft
+op de server een 404.
 
 ---
 

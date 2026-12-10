@@ -136,6 +136,11 @@ generate_pdf() {
     fi
 
     log_success "PDF generated: $pdf ($(du -h "$pdf" | cut -f1))"
+
+    # /cv/ is alleen de printbron voor de PDF en hoort niet op de live site.
+    # Eerst printen, daarna uit de build verwijderen.
+    rm -rf "${BUILD_DIR:?}/cv"
+    log_info "Printpagina /cv/ uit de build verwijderd"
 }
 
 # Verify build
