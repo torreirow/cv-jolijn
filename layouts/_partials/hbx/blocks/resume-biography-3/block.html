@@ -397,7 +397,11 @@
               {{ $target = "target=\"_blank\" rel=\"noopener\"" }}
             {{ end }}
             <div class="mb-16">
-              <a href="{{ $button_link | safeURL }}" {{ $target | safeHTMLAttr }}
+              {{/* CV-PDF alleen via de Cap-downloadbroker (torreirow-nixos: cv-download-gate). */}}
+              {{ $is_pdf := eq (path.Ext $button_link) ".pdf" }}
+              {{ if $is_pdf }}{{ $target = "" }}{{ end }}
+              <a href="{{ if $is_pdf }}/download{{ else }}{{ $button_link | safeURL }}{{ end }}" {{ $target | safeHTMLAttr }}
+                 {{ if $is_pdf }}data-cap-download{{ end }}
                  class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
                 {{ partial "functions/get_icon" (dict "name" "document-arrow-down" "attributes" "class='w-5 h-5 mr-3'") }}
                 {{ $button_text }}

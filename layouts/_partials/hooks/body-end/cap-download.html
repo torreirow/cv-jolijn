@@ -1,0 +1,139 @@
+{{/* Cap CAPTCHA + downloadbroker voor de CV-downloadknop (kopie van wouter-cv;
+     broker op malandro, openspec cv-download-gate in torreirow-nixos).
+     De widget lost op de achtergrond een proof-of-work op. Bij een klik wordt
+     het token naar /download gestuurd; de broker verifieert het server-side en
+     stuurt dan pas de PDF. */}}
+<script>
+(() => {
+  const links = document.querySelectorAll("a[data-cap-download]");
+  if (!links.length) return;
+
+  const ENDPOINT = "https://cap.toorren.net/a9194a3d45/";
+  const WIDGET = "https://cdn.jsdelivr.net/npm/cap-widget@0.1.64";
+
+  let cap = null;
+  let token = null;
+  let solving = null;
+
+  const loadWidget = () => {
+    if (window.Cap) return Promise.resolve();
+    if (!loadWidget.promise) {
+      loadWidget.promise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = WIDGET;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("cap-widget kon niet laden"));
+        document.head.appendChild(s);
+      });
+    }
+    return loadWidget.promise;
+  };
+
+  const solve = () => {
+    if (token) return Promise.resolve(token);
+    if (solving) return solving;
+    solving = loadWidget()
+      .then(() => {
+        cap = cap || new window.Cap({ apiEndpoint: ENDPOINT, "data-cap-worker-count": "4" });
+        return cap.solve();
+      })
+      .then((result) => {
+        token = (result && result.token) || null;
+        return token;
+      })
+      .catch((err) => {
+        console.warn("[cap] challenge mislukt:", err && (err.code || err.message));
+        return null;
+      })
+      .finally(() => {
+        solving = null;
+      });
+    return solving;
+  };
+
+  const errorFor = (link) => {
+    let el = link.parentElement.querySelector(".cap-download-error");
+    if (!el) {
+      el = document.createElement("p");
+      el.className = "cap-download-error mt-3 text-sm text-red-600 dark:text-red-400";
+      el.setAttribute("role", "alert");
+      link.insertAdjacentElement("afterend", el);
+    }
+    return el;
+  };
+
+  const download = async (link) => {
+    const lang = link.dataset.capLang || "nl";
+    const response = await fetch("/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token, lang: lang }),
+    });
+    if (!response.ok) {
+      const err = new Error("download mislukt (HTTP " + response.status + ")");
+      err.status = response.status;
+      throw err;
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="?([^";]+)"?/);
+    const filename = match ? match[1] : "cv-jolijn-van-der-toorren.pdf";
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
+  // Alvast op de achtergrond oplossen zodra de pagina rustig is.
+  const warm = () => solve();
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(warm, { timeout: 3000 });
+  } else {
+    setTimeout(warm, 1500);
+  }
+
+  links.forEach((link) => {
+    link.addEventListener("click", async (event) => {
+      event.preventDefault();
+      if (link.dataset.capBusy) return;
+
+      const error = errorFor(link);
+      error.textContent = "";
+      link.dataset.capBusy = "1";
+      link.setAttribute("aria-busy", "true");
+
+      try {
+        if (!token) await solve();
+        if (!token) throw new Error("geen captcha-token");
+        try {
+          await download(link);
+        } catch (err) {
+          // Token verlopen/afgekeurd: één keer opnieuw oplossen en proberen.
+          if (err.status !== 403) throw err;
+          token = null;
+          if (!(await solve())) throw err;
+          await download(link);
+        }
+      } catch (err) {
+        console.warn("[cv-download]", err);
+        error.textContent = "Download failed. Please try again.";
+      } finally {
+        delete link.dataset.capBusy;
+        link.removeAttribute("aria-busy");
+      }
+    });
+  });
+})();
+</script>
+<style>
+  a[data-cap-download][aria-busy="true"] {
+    opacity: 0.75;
+    cursor: progress;
+    pointer-events: none;
+  }
+</style>
