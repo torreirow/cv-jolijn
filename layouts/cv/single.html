@@ -1,0 +1,191 @@
+{{- /*
+  Printweergave van het CV (/cv/).
+
+  Doel: één zelfstandige HTML-pagina die zowel in de browser leesbaar is als met
+  Chromium headless naar PDF te printen valt. Daarom geen BaseAll (geen nav, footer,
+  themaschakelaar of scripts), eigen CSS in plaats van Tailwind, en CSS, fonts en foto
+  inline zodat de pagina zonder netwerk of webserver rendert.
+
+  De opmaak volgt de site: donkere gradient-hero met ronde foto, serif koppen,
+  blauw-naar-teal accent, lichte kaarten en een tijdlijn met stippen.
+
+  Bron: data/authors/me.yaml. Wijzigingen daar horen hier automatisch door te werken.
+*/ -}}
+{{- $profile := site.Data.authors.me -}}
+{{- $links := $profile.links | default slice -}}
+{{- $email := "" -}}
+{{- $linkedin := "" -}}
+{{- range $links -}}
+  {{- $url := printf "%v" (.url | default "") -}}
+  {{- if hasPrefix $url "mailto:" -}}
+    {{- $email = strings.TrimPrefix "mailto:" $url -}}
+  {{- else if strings.Contains $url "linkedin.com" -}}
+    {{- $linkedin = $url -}}
+  {{- end -}}
+{{- end -}}
+{{- $website := (urls.Parse site.BaseURL).Host -}}
+{{- $affiliations := slice -}}
+{{- range $profile.affiliations -}}
+  {{- with .name }}{{ $affiliations = $affiliations | append . }}{{ end -}}
+{{- end -}}
+
+{{- /* Foto: vierkant gecropt, kleur, als data-URI; in de hero rond met witte rand. */ -}}
+{{- $photo := "" -}}
+{{- with resources.Get "media/authors/me.png" -}}
+  {{- $photo = (.Fill "422x422 Center jpg q90").Content | base64Encode -}}
+{{- end -}}
+
+<!DOCTYPE html>
+<html lang="{{ site.Language.LanguageCode | default "en" }}" data-pagefind-ignore>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ .Title }}</title>
+{{- with resources.Get "css/cv-print.css" }}
+{{- $css := . | minify }}
+<style>{{ $css.Content | safeCSS }}</style>
+{{- end }}
+<style>
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url(data:font/woff2;base64,{{ os.ReadFile "static/fonts/inter-latin-wght.woff2" | base64Encode }}) format('woff2');
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: block;
+  src: url(data:font/woff2;base64,{{ os.ReadFile "static/fonts/source-serif-4-latin-wght.woff2" | base64Encode }}) format('woff2');
+}
+</style>
+</head>
+<body>
+<main class="cv">
+
+  <header class="cv-hero">
+    {{ with $photo }}
+    <div class="cv-photo">
+      <img src="data:image/jpeg;base64,{{ . }}" alt="Portrait of {{ $profile.name.display }}" width="422" height="422">
+    </div>
+    {{ end }}
+
+    <div class="cv-hero-text">
+      <h1>{{ $profile.name.display }}</h1>
+      {{ with $profile.role }}<p class="cv-role">{{ . }}</p>{{ end }}
+      {{ with $affiliations }}<p class="cv-org">{{ delimit . ", " }}</p>{{ end }}
+      {{ with $profile.status }}{{ with .text }}<p class="cv-status">{{ . | emojify }}</p>{{ end }}{{ end }}
+
+      <ul class="cv-contact">
+        {{ with $email }}<li><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}
+        {{ with $linkedin }}<li><a href="{{ . }}">LinkedIn</a></li>{{ end }}
+        <li><a href="{{ site.BaseURL }}">{{ $website }}</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="cv-body">
+
+    <aside class="cv-side">
+      {{ with $profile.skills }}
+      <section class="cv-card cv-block">
+        <h2>Skills</h2>
+        {{ range . }}
+        {{ $group := . }}
+        {{ $labels := slice }}
+        {{ range $group.items }}{{ with .label }}{{ $labels = $labels | append . }}{{ end }}{{ end }}
+        {{ with $labels }}
+        <div class="cv-skill-group">
+          <h3>{{ $group.name }}</h3>
+          <p>{{ delimit . " &middot; " | safeHTML }}</p>
+        </div>
+        {{ end }}
+        {{ end }}
+      </section>
+      {{ end }}
+
+      {{ with $profile.languages }}
+      <section class="cv-card cv-block">
+        <h2>Languages</h2>
+        <ul class="cv-languages">
+          {{ range . }}
+          <li><span class="cv-lang-name">{{ .name }}</span>{{ with .label }} <span class="cv-lang-level">{{ . }}</span>{{ end }}</li>
+          {{ end }}
+        </ul>
+      </section>
+      {{ end }}
+
+      {{ with $profile.interests }}
+      <section class="cv-card cv-block">
+        <h2>Interests</h2>
+        <p class="cv-chips">
+          {{- $names := slice -}}
+          {{- range . -}}
+            {{- if reflect.IsMap . -}}
+              {{- with .name }}{{ $names = $names | append (printf "%v" .) }}{{ end -}}
+            {{- else -}}
+              {{- with . }}{{ $names = $names | append (printf "%v" .) }}{{ end -}}
+            {{- end -}}
+          {{- end -}}
+          {{- range $names }}<span class="cv-chip">{{ . }}</span>{{ end -}}
+        </p>
+      </section>
+      {{ end }}
+    </aside>
+
+    <div class="cv-main">
+
+      {{ with $profile.bio }}
+      <section class="cv-section">
+        <h2>Professional Summary</h2>
+        <div class="cv-prose">{{ . | markdownify }}</div>
+      </section>
+      {{ end }}
+
+      {{ with $profile.experience }}
+      <section class="cv-section">
+        <h2>Experience</h2>
+        <div class="cv-timeline">
+          {{ range . }}
+          <article class="cv-item">
+            <div class="cv-item-head">
+              <h3>{{ with .role }}{{ . }}{{ else }}{{ .position }}{{ end }}</h3>
+              <span class="cv-dates">{{ partial "cv/dates.html" (dict "start" .start "end" .end "fallback_start" .date_start "fallback_end" .date_end) }}</span>
+            </div>
+            <p class="cv-item-org">
+              {{- with .org }}{{ . }}{{ else }}{{ .company_name }}{{ end -}}
+              {{- with .type }} &middot; {{ . }}{{ end -}}
+            </p>
+            {{ with .summary }}<div class="cv-prose">{{ . | markdownify }}</div>{{ end }}
+          </article>
+          {{ end }}
+        </div>
+      </section>
+      {{ end }}
+
+      {{ with $profile.education }}
+      <section class="cv-section">
+        <h2>Education</h2>
+        <div class="cv-timeline">
+          {{ range . }}
+          <article class="cv-item">
+            <div class="cv-item-head">
+              <h3>{{ with .degree }}{{ . }}{{ else }}{{ .area }}{{ end }}</h3>
+              <span class="cv-dates">{{ partial "cv/dates.html" (dict "start" .start "end" .end "fallback_start" .date_start "fallback_end" .date_end) }}</span>
+            </div>
+            {{ with .institution }}<p class="cv-item-org">{{ . }}</p>{{ end }}
+            {{ with .summary }}<div class="cv-prose">{{ . | markdownify }}</div>{{ end }}
+          </article>
+          {{ end }}
+        </div>
+      </section>
+      {{ end }}
+
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -88,6 +88,27 @@ en zet de concepttekst niet in de HTML. Een tekst live zetten: `draft:` → `tex
 
 ---
 
+## De CV-PDF
+
+De downloadbare PDF wordt niet meer handmatig gemaakt, maar komt uit de site zelf:
+
+```bash
+hugo --quiet && ./pdf.sh
+```
+
+`pdf.sh` print de printpagina `/cv/` met Chromium headless naar
+`public/uploads/cv-jolijn-van-der-toorren.pdf`. Die pagina is zelfstandig — CSS, fonts en
+foto zitten inline — dus er is geen webserver of netwerk nodig.
+
+`release.sh` roept dezelfde stap automatisch aan en stopt met een foutmelding als de PDF
+niet ontstaat. De PDF staat in `public/` en wordt dus niet in git opgenomen: de inhoud
+komt altijd uit `data/authors/me.yaml`.
+
+De printpagina is te bekijken op `/cv/`; op het scherm toont hij een A4-vel, in de browser
+is Ctrl+P dus meteen bruikbaar.
+
+---
+
 ## Publiceren
 
 De site wordt automatisch gepubliceerd via het `release.sh` script:
@@ -96,7 +117,8 @@ De site wordt automatisch gepubliceerd via het `release.sh` script:
 ./release.sh
 ```
 
-Dit bouwt de site, maakt een release-tag aan en pusht naar GitHub Pages.
+Dit bouwt de site, genereert de CV-PDF, maakt een release-tag aan en pusht naar
+GitHub Pages.
 
 ---
 
@@ -106,10 +128,11 @@ Dit bouwt de site, maakt een release-tag aan en pusht naar GitHub Pages.
 jolijn-cv/
 ├── cv-jolijn/           # Hugo site
 │   ├── config/_default/ # Hugo configuratie (hugo.yaml, params.yaml, menus.yaml)
-│   ├── content/         # Markdown content
+│   ├── content/         # Markdown content (incl. cv.md voor /cv/)
 │   ├── data/authors/    # CV-data (me.yaml)
-│   ├── assets/          # Media (foto, iconen)
-│   ├── static/uploads/  # CV PDF
+│   ├── assets/          # Media (foto, iconen) en cv-print.css
+│   ├── layouts/cv/      # Printlayout voor de CV-PDF
+│   ├── pdf.sh           # Genereert de CV-PDF (Chromium headless)
 │   └── quiqr/           # Quiqr CMS configuratie
 ├── flake.nix            # Nix dev shell
 └── papers/              # Academische literatuur en leesfiches

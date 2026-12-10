@@ -9,6 +9,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REMOTE_HOST="malandro"
 REMOTE_PATH="/var/www/cv-jolijn"
 BUILD_DIR="public"
@@ -117,6 +118,24 @@ build_hugo() {
     fi
 
     log_success "Hugo build completed successfully"
+}
+
+# Genereer de downloadbare CV-PDF uit de zojuist gebouwde printpagina
+generate_pdf() {
+    log_info "Generating CV PDF..."
+
+    if ! "$SCRIPT_DIR/pdf.sh"; then
+        log_error "PDF generation failed"
+        exit 1
+    fi
+
+    local pdf="$BUILD_DIR/uploads/cv-jolijn-van-der-toorren.pdf"
+    if [ ! -s "$pdf" ]; then
+        log_error "$pdf is missing or empty after generation"
+        exit 1
+    fi
+
+    log_success "PDF generated: $pdf ($(du -h "$pdf" | cut -f1))"
 }
 
 # Verify build
@@ -250,6 +269,7 @@ main() {
     echo
     clean_build
     build_hugo
+    generate_pdf
     verify_build
 
     echo

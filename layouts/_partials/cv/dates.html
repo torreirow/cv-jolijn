@@ -1,0 +1,38 @@
+{{- /* Datumbereik voor de CV-PDF: "Jan 2025 – Present", "2021 – 2022". */ -}}
+{{- $start := "" -}}
+{{- $end := "" -}}
+{{- with .start }}{{ $start = printf "%v" . }}{{ end -}}
+{{- with .end }}{{ $end = printf "%v" . }}{{ end -}}
+{{- if not $start }}{{ with .fallback_start }}{{ $start = printf "%v" . }}{{ end }}{{ end -}}
+{{- if not $end }}{{ with .fallback_end }}{{ $end = printf "%v" . }}{{ end }}{{ end -}}
+{{- $format := "Jan 2006" -}}
+
+{{- /* "present", "current", "now" zijn geen datums maar een open einde. */ -}}
+{{- if $end -}}
+  {{- if in (slice "present" "current" "now" "heden") (lower $end) -}}
+    {{- $end = "" -}}
+    {{- $end = "open" -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $start -}}
+  {{- $parsed := try (time .) -}}
+  {{- if $parsed.Err -}}
+    {{- . -}}
+  {{- else -}}
+    {{- $parsed.Value | time.Format $format -}}
+  {{- end -}}
+  {{- print " – " -}}
+{{- end -}}
+{{- if eq $end "open" -}}
+  Present
+{{- else if $end -}}
+  {{- $parsed := try (time $end) -}}
+  {{- if $parsed.Err -}}
+    {{- $end -}}
+  {{- else -}}
+    {{- $parsed.Value | time.Format $format -}}
+  {{- end -}}
+{{- else -}}
+  Present
+{{- end -}}

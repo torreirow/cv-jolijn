@@ -18,7 +18,7 @@ sections:
       # Show a call-to-action button under your biography? (optional)
       button:
         text: Download CV
-        url: uploads/resume-jolijn_van_der_toorren.pdf
+        url: uploads/cv-jolijn-van-der-toorren.pdf
       headings:
         about: ''
         education: ''

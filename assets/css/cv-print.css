@@ -1,0 +1,351 @@
+/* Printweergave van het CV (/cv/).
+ *
+ * Eigen CSS, bewust geen Tailwind: de PDF-opmaak mag niet afhangen van de
+ * HugoBlox/Tailwind-build. Maten in mm en pt zodat de pagina zich als A4 gedraagt.
+ *
+ * De vormgeving spiegelt de site: donkere blauw-naar-teal hero met ronde foto,
+ * Source Serif-koppen, blauwe accenten met teal details, lichte kaarten in de
+ * zijbalk en een tijdlijn met stippen bij ervaring en opleiding.
+ */
+
+:root {
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --ink-muted: #64748b;
+  --accent: #2563eb;
+  --accent-2: #0d9488;
+  --rule: #e2e8f0;
+  --card-bg: #f8fafc;
+  --hero-ink: #ffffff;
+  --hero-soft: #cbd5e1;
+  --hero-role: #93c5fd;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Source Serif 4', ui-serif, Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 9.4pt;
+  line-height: 1.42;
+  color: var(--ink);
+  background: #fff;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* -------------------------------------------------------------- hero */
+
+.cv-hero {
+  display: flex;
+  align-items: center;
+  gap: 7mm;
+  padding: 7mm 8mm;
+  border-radius: 3mm;
+  color: var(--hero-ink);
+  background:
+    radial-gradient(120% 170% at 88% 6%, rgb(45 212 191 / 0.38), transparent 58%),
+    radial-gradient(90% 130% at 4% 100%, rgb(59 130 246 / 0.28), transparent 62%),
+    linear-gradient(115deg, #0b1730 0%, #12294f 58%, #0d3340 100%);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  break-inside: avoid;
+}
+
+.cv-photo {
+  flex: none;
+  width: 30mm;
+  height: 30mm;
+  padding: 0.9mm;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #60a5fa, #2dd4bf);
+}
+
+.cv-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.cv-hero-text { min-width: 0; }
+
+.cv-hero h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 22pt;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--hero-ink);
+}
+
+.cv-role {
+  margin: 1.8mm 0 0;
+  font-size: 11pt;
+  font-weight: 500;
+  color: var(--hero-role);
+}
+
+.cv-org {
+  margin: 1mm 0 0;
+  font-size: 9.4pt;
+  color: var(--hero-soft);
+}
+
+.cv-status {
+  display: inline-block;
+  margin: 2.4mm 0 0;
+  padding: 0.9mm 3mm;
+  border: 0.25mm solid rgb(255 255 255 / 0.28);
+  border-radius: 99mm;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 8.4pt;
+  color: #e2e8f0;
+}
+
+.cv-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4mm;
+  margin: 3.2mm 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 8.6pt;
+  color: var(--hero-soft);
+  overflow-wrap: anywhere;
+}
+
+.cv-contact li { display: flex; align-items: center; gap: 4mm; }
+.cv-contact li + li::before {
+  content: "";
+  width: 0.6mm;
+  height: 0.6mm;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.4);
+}
+
+/* ----------------------------------------------------- body, zijbalk */
+
+.cv-body {
+  display: grid;
+  grid-template-columns: 58mm 1fr;
+  column-gap: 8mm;
+  align-items: start;
+  margin-top: 6mm;
+}
+
+.cv-card {
+  padding: 4mm 4.2mm;
+  border: 0.25mm solid var(--rule);
+  border-radius: 2.5mm;
+  background: var(--card-bg);
+  break-inside: avoid;
+}
+
+.cv-block + .cv-block { margin-top: 4mm; }
+
+.cv-side h2 {
+  margin: 0 0 2.2mm;
+  font-family: var(--font-sans);
+  font-size: 7.4pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.cv-side h2::after {
+  content: "";
+  display: block;
+  width: 6mm;
+  height: 0.5mm;
+  margin-top: 1.4mm;
+  border-radius: 99mm;
+  background: linear-gradient(90deg, #3b82f6, #2dd4bf);
+}
+
+.cv-languages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-languages li { margin-bottom: 0.8mm; }
+.cv-languages li:last-child { margin-bottom: 0; }
+
+.cv-skill-group + .cv-skill-group { margin-top: 2.4mm; }
+
+.cv-skill-group h3 {
+  margin: 0;
+  font-size: 8.2pt;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.cv-skill-group p { margin: 0.3mm 0 0; color: var(--ink-soft); }
+
+.cv-lang-name { font-weight: 600; }
+.cv-lang-level { color: var(--ink-muted); }
+
+.cv-chips { margin: 0; }
+
+.cv-chip {
+  display: inline-block;
+  margin: 0 1mm 1mm 0;
+  padding: 0.5mm 2mm;
+  border: 0.25mm solid #cbd5e1;
+  border-radius: 99mm;
+  background: #fff;
+  font-size: 7.8pt;
+  color: var(--ink-soft);
+}
+
+/* -------------------------------------------------------- rechterkolom */
+
+.cv-section { margin-top: 6mm; }
+.cv-section:first-child { margin-top: 0; }
+
+.cv-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: 2.6mm;
+  margin: 0 0 3.4mm;
+  padding-bottom: 2mm;
+  border-bottom: 0.3mm solid var(--rule);
+  font-family: var(--font-serif);
+  font-size: 13.5pt;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  break-after: avoid;
+}
+
+.cv-section > h2::before {
+  content: "";
+  flex: none;
+  width: 3.4mm;
+  height: 3.4mm;
+  border-radius: 1mm;
+  background: linear-gradient(140deg, #3b82f6, #2dd4bf);
+}
+
+/* ------------------------------------------------------------- tijdlijn */
+
+.cv-timeline {
+  position: relative;
+  padding-left: 6mm;
+}
+
+.cv-timeline::before {
+  content: "";
+  position: absolute;
+  top: 1.4mm;
+  bottom: 1.4mm;
+  left: 1.05mm;
+  width: 0.35mm;
+  background: linear-gradient(180deg, #93c5fd, #5eead4);
+}
+
+.cv-item {
+  position: relative;
+  break-inside: avoid;
+}
+
+.cv-item + .cv-item { margin-top: 3.6mm; }
+
+.cv-item::before {
+  content: "";
+  position: absolute;
+  top: 0.9mm;
+  left: -5.9mm;
+  width: 2.2mm;
+  height: 2.2mm;
+  border: 0.45mm solid #3b82f6;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 0.7mm #fff;
+}
+
+.cv-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+}
+
+.cv-item-head h3 {
+  margin: 0;
+  font-size: 10pt;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.cv-dates {
+  flex: none;
+  font-size: 8.2pt;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-item-org {
+  margin: 0.6mm 0 0;
+  font-size: 8.8pt;
+  font-weight: 500;
+  color: var(--accent-2);
+}
+
+.cv-prose { margin-top: 1.2mm; color: #334155; }
+
+.cv-prose a { color: var(--accent); }
+
+.cv-prose p { margin: 0 0 1.2mm; }
+.cv-prose p:last-child { margin-bottom: 0; }
+
+.cv-prose ul {
+  margin: 1mm 0 0;
+  padding-left: 4mm;
+}
+
+.cv-prose li { margin-bottom: 0.45mm; }
+.cv-prose li::marker { color: #14b8a6; }
+
+/* ------------------------------------------------------------ printregels */
+
+@page {
+  size: A4;
+  margin: 12mm 12mm 14mm;
+}
+
+@media print {
+  body { background: #fff; }
+  .cv-item { break-inside: avoid; }
+  .cv-section > h2 { break-after: avoid; }
+}
+
+/* Schermweergave: een A4-vel als voorbeeld, op een donkere achtergrond
+   zoals de site, zodat Ctrl+P klopt. */
+@media screen {
+  body {
+    background: linear-gradient(160deg, #0b1730, #0f172a 55%, #0b2b33);
+    padding: 8mm 0;
+  }
+
+  .cv {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 12mm;
+    background: #fff;
+    border-radius: 2mm;
+    box-shadow: 0 6mm 20mm rgb(0 0 0 / 0.45);
+  }
+}
